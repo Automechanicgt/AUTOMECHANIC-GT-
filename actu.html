@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AUTOMECHANIC GT | Dashboard Premium</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --bg-body: #09090b; 
+            --bg-card: #18181b; 
+            --bg-table-header: #27272a; 
+            --text-main: #fafafa;
+            --text-muted: #a1a1aa;
+            --accent: #0ea5e9; 
+            --accent-hover: #38bdf8;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --border: #27272a;
+            --ring: rgba(14, 165, 233, 0.2);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            padding: 0;
+            min-height: 100vh;
+        }
+
+        /* --- Loading Overlay --- */
+        #loading-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background-color: rgba(9, 9, 11, 0.9);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            transition: opacity 0.3s ease;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--border);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-bottom: 1rem;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            color: var(--text-muted);
+            font-size: 0.875rem;
+            font-weight: 500;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* --- Header & Search --- */
+        header {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2rem;
+            margin-bottom: 3rem;
+            text-align: center;
+        }
+
+        .logo h1 {
+            font-size: 2.25rem;
+            font-weight: 800;
+            letter-spacing: -0.05em;
+            color: var(--text-main);
+            margin-bottom: 0.25rem;
+        }
+
+        .logo h1 span { color: var(--accent); }
+        .logo p { color: var(--text-muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.2em; font-weight: 600; }
+
+        /* --- Stats Grid --- */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            width: 100%;
+            max-width: 1000px;
+            margin-bottom: 1rem;
+        }
+
+        .stat-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+
+        .stat-card:hover { transform: translateY(-2px); border-color: var(--accent); }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--ring);
+            color: var(--accent);
+        }
+
+        .stat-icon.success { background-color: rgba(16, 185, 129, 0.1); color: var(--success); }
+
+        .stat-info { text-align: left; }
+        .stat-value { font-size: 1.5rem; font-weight: 800; line-height: 1; margin-bottom: 0.25rem; }
+        .stat-label { color: var(--text-muted); font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+
+        .search-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+        }
+
+        .search-wrapper i { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: var(--text-muted); pointer-events: none; }
+        .search-wrapper input {
+            width: 100%;
+            padding: 0.875rem 1rem 0.875rem 3rem;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: var(--text-main);
+            font-size: 1rem;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .search-wrapper input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px var(--ring); }
+
+        /* --- Tables --- */
+        .section-title { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.25rem; margin-top: 1rem; }
+        .section-title i { color: var(--accent); }
+        .section-title h2 { font-size: 1.125rem; font-weight: 700; color: var(--text-main); letter-spacing: -0.01em; }
+
+        .table-container {
+            background-color: var(--bg-card);
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+            margin-bottom: 3rem;
+        }
+
+        .table-responsive { overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--bg-table-header) transparent; }
+
+        table { width: 100%; border-collapse: collapse; font-size: 0.875rem; min-width: 1200px; }
+
+        th {
+            background-color: var(--bg-table-header);
+            color: var(--text-muted);
+            font-weight: 600;
+            text-align: left;
+            padding: 1rem;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        td { padding: 1rem; border-bottom: 1px solid var(--border); vertical-align: middle; color: var(--text-main); }
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background-color: rgba(255, 255, 255, 0.02); }
+
+        /* --- Data Styling --- */
+        .badge { display: inline-flex; align-items: center; padding: 0.25rem 0.75rem; border-radius: 6px; font-size: 0.7rem; font-weight: 800; font-family: 'Roboto Mono', monospace; }
+        .badge-finalizado { background-color: rgba(16, 185, 129, 0.1); color: var(--success); border: 1px solid rgba(16, 185, 129, 0.2); }
+        .badge-borrador { background-color: rgba(14, 165, 233, 0.1); color: var(--accent); border: 1px solid rgba(14, 165, 233, 0.2); }
+
+        .celda-scroll { max-height: 80px; overflow-y: auto; font-size: 0.8rem; line-height: 1.5; color: var(--text-muted); padding-right: 0.5rem; }
+        .text-accent { color: var(--accent); font-weight: 600; }
+        .text-success { color: var(--success); font-weight: 700; }
+        .text-mono { font-family: 'Roboto Mono', monospace; font-size: 0.8rem; font-weight: 500; }
+        .vin-text { background: rgba(255,255,255,0.05); padding: 2px 6px; border-radius: 4px; font-size: 0.75rem; }
+
+        @media (max-width: 768px) {
+            .container { padding: 1rem; }
+            .logo h1 { font-size: 1.75rem; }
+            header { margin-bottom: 2rem; }
+            .stats-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="loading-overlay">
+        <div class="spinner"></div>
+        <div class="loading-text">Cargando Historial...</div>
+    </div>
+
+    <div class="container">
+        <header>
+            <div class="logo">
+                <h1>AUTOMECHANIC <span>GT</span></h1>
+                <p>Historial Técnico de Servicios</p>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i data-lucide="layers"></i>
+                    </div>
+                    <div class="stat-info">
+                        <div id="stat-total" class="stat-value">0</div>
+                        <div class="stat-label">Cotizaciones Totales</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon success">
+                        <i data-lucide="check-circle-2"></i>
+                    </div>
+                    <div class="stat-info">
+                        <div id="stat-finished" class="stat-value">0</div>
+                        <div class="stat-label">Servicios Finalizados</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="search-wrapper">
+                <i data-lucide="search" size="20"></i>
+                <input type="text" id="inputBusqueda" placeholder="Buscar por cliente, placa, vehículo o VIN..." onkeyup="filtrarTablas()">
+            </div>
+        </header>
+
+        <div class="section-title">
+            <i data-lucide="award" size="20"></i>
+            <h2>Servicios Finalizados</h2>
+        </div>
+        <div class="table-container">
+            <div class="table-responsive">
+                <table id="tabla-finalizado">
+                    <thead>
+                        <tr>
+                            <th style="width: 100px;">COD</th>
+                            <th style="width: 220px;">Vehículo / VIN</th>
+                            <th style="width: 110px;">Modelo</th>
+                            <th style="width: 100px;">Color</th>
+                            <th style="width: 100px;">Millas</th>
+                            <th style="width: 80px;">Año</th>
+                            <th style="width: 280px;">Daños</th>
+                            <th style="width: 280px;">Repuestos</th>
+                            <th style="width: 100px;">$ Rep</th>
+                            <th style="width: 280px;">Mano de Obra</th>
+                            <th style="width: 100px;">$ M.O</th>
+                            <th style="width: 130px;">Deducciones</th>
+                            <th style="width: 110px;">Total</th>
+                            <th style="width: 100px;">Subtotal</th> <th style="width: 100px;">Tiempo</th>
+                            <th style="width: 250px;">Recomend.</th>
+                            <th style="width: 130px;">Inicio</th>
+                            <th style="width: 180px;">Cliente</th>
+                            <th style="width: 130px;">Tel</th>
+                            <th style="width: 110px;">Placas</th>
+                            <th style="width: 130px;">Finalizado</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="section-title">
+            <i data-lucide="file-text" size="20"></i>
+            <h2>Cotizaciones Totales</h2>
+        </div>
+        <div class="table-container">
+            <div class="table-responsive">
+                <table id="tabla-datos">
+                    <thead>
+                        <tr>
+                            <th style="width: 100px;">COD</th>
+                            <th style="width: 220px;">Vehículo / VIN</th>
+                            <th style="width: 110px;">Modelo</th>
+                            <th style="width: 100px;">Color</th>
+                            <th style="width: 100px;">Millas</th>
+                            <th style="width: 80px;">Año</th>
+                            <th style="width: 280px;">Daños</th>
+                            <th style="width: 280px;">Repuestos</th>
+                            <th style="width: 100px;">$ Rep</th>
+                            <th style="width: 280px;">Mano de Obra</th>
+                            <th style="width: 100px;">$ M.O</th>
+                            <th style="width: 130px;">Deducciones</th>
+                            <th style="width: 110px;">Total</th>
+                            <th style="width: 100px;">Subtotal</th> <th style="width: 100px;">Tiempo</th>
+                            <th style="width: 250px;">Recomend.</th>
+                            <th style="width: 130px;">Registro</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>lucide.createIcons();</script>
+    <script src="script3.js"></script>
+</body>
+</html>

@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AUTOMECHANIC GT - Panel</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* --- ESTILOS DEL PANEL (UI DE TRABAJO - NO SE TOCA) --- */
+        * { box-sizing: border-box; }
+        body { font-family: 'Roboto', Arial, sans-serif; margin: 0; padding: 20px; background-color: #121212; color: #e0e0e0; }
+        
+        /* CONTENEDOR PRINCIPAL */
+        .container { 
+            max-width: 600px; 
+            margin: auto; 
+            padding-bottom: 50px;
+            display: flex;       
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* TÍTULO DEL PANEL (ESTE SÍ LLEVA EFECTO) */
+        header { text-align: center; margin-bottom: 20px; border-bottom: 1px solid #333; padding-bottom: 20px; }
+        h1 { 
+            margin: 0; font-size: 2.5em; font-weight: 900; letter-spacing: 1px; 
+            background-image: linear-gradient(to bottom, #ffffff, #999999);
+            background-clip: text; -webkit-background-clip: text;
+            color: transparent; -webkit-text-fill-color: transparent; 
+        }
+
+        .subtitle { color: #00d2ff; letter-spacing: 4px; font-weight: 700; display: block; margin-top: 5px; text-transform: uppercase; }
+        
+        /* SECCIONES UI */
+        section { background-color: #1e1e1e; border: 1px solid #333; padding: 20px; border-radius: 12px; margin: 0; }
+        .seccion-cliente { background: linear-gradient(145deg, #1e1e1e, #252525); border-left: 4px solid #00d2ff; }
+
+        /* INPUTS UI */
+        input, textarea { 
+            width: 100%; padding: 12px; margin: 8px 0; background: #2c2c2c; 
+            border: 1px solid #444; border-radius: 6px; color: #fff; 
+            text-transform: uppercase; font-weight: 500;
+        }
+        
+        /* BOTONES UI */
+        button { 
+            width: 100%; padding: 12px; margin-top: 10px; border: none; border-radius: 50px; 
+            color: #fff; background: linear-gradient(90deg, #00d2ff, #3a7bd5); 
+            font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; 
+        }
+        button:hover { filter: brightness(1.1); }
+        
+        /* LISTAS DE ITEMS UI */
+        .item-agregado { background: #2a2a2a; padding: 10px; margin: 5px 0; border-left: 3px solid #00d2ff; display: flex; justify-content: space-between; align-items: center; text-transform: uppercase; }
+        .item-agregado.deduccion { border-left-color: #ff6b6b; }
+        .btn-eliminar-item { width: 25px; height: 25px; background: none; border: 1px solid #ff6b6b; color: #ff6b6b; border-radius: 50%; padding: 0; cursor: pointer; }
+        
+        /* TOTALES UI */
+        .total-section { background: #1a1a1a; border: 1px solid #444; margin-top: 10px; }
+        .summary-row { display: flex; justify-content: space-between; padding: 12px 20px; border-bottom: 1px solid #333; }
+        .summary-row.deduction { color: #ff6b6b; }
+        .total-row { display: flex; justify-content: space-between; background: #252525; padding: 20px; border-top: 2px solid #00d2ff; font-weight: 900; font-size: 1.2em; color: #00d2ff; }
+        .total-label { color: #fff; }
+        
+        /* OVERLAY CARGA */
+        #loading-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); display: none; justify-content: center; align-items: center; flex-direction: column; z-index: 9999; }
+        .spinner { width: 50px; height: 50px; border: 4px solid #333; border-top: 4px solid #00d2ff; border-radius: 50%; animation: spin 1s infinite linear; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        .loading-text { color: #fff; margin-top: 20px; font-weight: bold; text-transform: uppercase; letter-spacing: 2px; }
+
+        /* ESTILOS BOTONES ESPECÍFICOS */
+        button[onclick*="guardar_borrador"] { background: linear-gradient(90deg, #11998e, #38ef7d); }
+        .export-section { margin-top: 10px; border-top: 1px dashed #444; padding-top: 20px; text-align: center; }
+        .export-title { color: #888; font-size: 0.8em; letter-spacing: 2px; display: block; margin-bottom: 10px; }
+        button.btn-export { background: linear-gradient(90deg, #8E2DE2, #4A00E0); }
+        button.btn-reset { background: transparent; border: 2px solid #ff6b6b; color: #ff6b6b; }
+        button.btn-reset:hover { background: #ff6b6b; color: white; }
+
+        /* RESPONSIVE UI */
+        @media (min-width: 1024px) {
+            .container {
+                max-width: 1400px;
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 25px;
+                padding: 40px;
+                grid-template-areas: 
+                    "header header header"
+                    "vehiculo vehiculo cliente"
+                    "repuestos mano deducciones"
+                    "obs obs totales"
+                    "actions actions actions";
+            }
+            header { grid-area: header; }
+            .sec-vehiculo { grid-area: vehiculo; }
+            .sec-cliente { grid-area: cliente; }
+            .sec-repuestos { grid-area: repuestos; }
+            .sec-mano { grid-area: mano; }
+            .sec-deducciones { grid-area: deducciones; }
+            .sec-obs { grid-area: obs; }
+            .total-section { grid-area: totales; margin-top: 0; height: 100%; }
+            .actions-panel { grid-area: actions; }
+
+            .actions-panel {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 15px;
+                background: #1a1a1a;
+                padding: 20px;
+                border-radius: 15px;
+                border: 1px solid #333;
+            }
+            .actions-panel button, .actions-panel .export-section { margin: 0; width: auto; min-width: 250px; }
+            .export-section { border-top: none; padding-top: 0; display: flex; gap: 15px; }
+            .export-title { display: none; }
+        }
+
+        /* ==========================================================================
+           NUEVA PLANTILLA JPG (COMPACTA - PARA 18+ ÍTEMS)
+           ========================================================================== */
+        #invoice-template {
+            width: 900px;
+            height: 1165px; /* Tamaño carta fijo */
+            background-color: #fff;
+            color: #000;
+            font-family: 'Roboto', sans-serif;
+            position: absolute;
+            top: -9999px; left: -9999px;
+            text-transform: uppercase;
+            
+            display: flex;
+            flex-direction: column;
+            padding: 40px; 
+            border: 1px solid #ddd;
+        }
+
+        /* ENCABEZADO COMPACTO */
+        .inv-header {
+            border-bottom: 3px solid #000;
+            padding-bottom: 10px; 
+            margin-bottom: 10px; 
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .inv-brand-area { width: 40%; }
+        
+        /* CORRECCIÓN: TÍTULO LIMPIO (SIN FONDO GRIS/GRADIENTE) */
+        .inv-brand-area h1 { 
+            font-size: 32px; 
+            margin: 0; 
+            line-height: 1; 
+            color: #000 !important; /* Forzamos negro */
+            letter-spacing: -1px;
+            
+            /* RESET COMPLETO DE PROPIEDADES HEREDADAS */
+            background: none !important;
+            -webkit-text-fill-color: initial !important;
+            background-clip: border-box !important; 
+            -webkit-background-clip: border-box !important;
+            text-shadow: none !important;
+        }
+        
+        .inv-brand-area span { 
+            color: #333;
+            font-size: 11px; 
+            letter-spacing: 4px; 
+            font-weight: bold; 
+            display: block;
+            margin-top: 5px;
+        }
+
+        .inv-vehicle-bar { 
+            width: 55%; 
+            display: flex; 
+            flex-wrap: wrap; 
+            justify-content: flex-end; 
+            gap: 5px 25px; 
+            text-align: right; 
+        }
+        .inv-v-group { display: flex; flex-direction: column; }
+        .inv-v-label { 
+            color: #666;
+            font-size: 9px; 
+            font-weight: 700; 
+            letter-spacing: 1px; 
+            border-bottom: 1px solid #ccc;
+            margin-bottom: 1px;
+            padding-bottom: 1px;
+            display: inline-block;
+            align-self: flex-end;
+        }
+        .inv-v-data { font-size: 14px; font-weight: 700; color: #000; }
+        .inv-v-data.main { font-size: 18px; font-weight: 900; }
+
+        /* FRANJA CLIENTE COMPACTA */
+        .inv-client-strip { 
+            border-top: 2px solid #000;
+            border-bottom: 2px solid #000;
+            padding: 6px 0; 
+            margin-bottom: 10px; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            font-size: 12px;
+            background: #fff;
+        }
+        .inv-client-strip strong { color: #000; font-weight: 900; }
+        
+        /* OBSERVACIONES COMPACTAS */
+        .inv-obs-section { margin-bottom: 10px; }
+        .inv-obs-box { 
+            border: 1px solid #000;
+            padding: 5px 10px; 
+            margin-bottom: 5px; 
+        }
+        .inv-obs-title { 
+            display: block; 
+            font-size: 10px; 
+            font-weight: 900; 
+            color: #000; 
+            border-bottom: 1px solid #eee;
+            margin-bottom: 2px;
+            padding-bottom: 2px;
+        }
+        .inv-obs-text { font-size: 11px; color: #000; font-weight: 500; line-height: 1.2; }
+        
+        .border-danger { border-left: 5px solid #000; } 
+        .border-info { border-left: 5px solid #666; }
+
+        /* TABLA COMPACTA */
+        .inv-body { flex-grow: 1; }
+        .inv-table { width: 100%; border-collapse: collapse; margin-top: 5px; border-top: 2px solid #000; }
+        .inv-table th { 
+            background: #fff;
+            color: #000; 
+            border-bottom: 2px solid #000;
+            font-size: 11px; 
+            padding: 5px; 
+            text-align: left; 
+            letter-spacing: 1px; 
+            font-weight: 900; 
+        }
+        .inv-table td { 
+            padding: 5px; 
+            border-bottom: 1px solid #ccc; 
+            font-size: 12px; 
+            color: #000; 
+            font-weight: 500; 
+        }
+        .inv-table tr:nth-child(even) { background-color: #fff; }
+
+        /* FOOTER COMPACTO */
+        .inv-footer { 
+            margin-top: auto;
+            border-top: 3px solid #000; 
+            padding-top: 10px; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: flex-start; 
+        }
+        .inv-terms { font-size: 8px; color: #444; width: 55%; line-height: 1.4; text-align: justify; padding-right: 20px; }
+        .inv-totals-box { width: 40%; }
+        
+        .inv-t-row { 
+            display: flex; 
+            justify-content: space-between; 
+            margin-bottom: 3px; 
+            font-size: 12px; 
+            color: #000; 
+            border-bottom: 1px dashed #ccc;
+            padding-bottom: 2px;
+        }
+        .inv-t-row span:last-child { font-weight: bold; }
+        
+        .inv-t-final { 
+            margin-top: 10px; 
+            padding: 5px 10px; 
+            border: 2px solid #000;
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            background: #fff;
+        }
+        .inv-t-final span:first-child { font-size: 14px; font-weight: 900; }
+        .inv-t-final span:last-child { font-size: 22px; font-weight: 900; color: #000; }
+
+        .text-danger { color: #000; font-style: italic; }
+    </style>
+</head>
+<body>
+    <div id="loading-overlay"><div class="spinner"></div><div class="loading-text">Guardando...</div></div>
+
+    <div class="container">
+        <header>
+            <h1>AUTOMECHANIC GT</h1>
+            <span class="subtitle">Sistema de Cotizaciones</span>
+        </header>
+
+        <section class="sec-vehiculo">
+            <h3>Datos del Vehículo</h3>
+            <input type="text" id="marca" placeholder="MARCA (EJ: TOYOTA)">
+            <input type="text" id="vin" placeholder="NÚMERO DE VIN">
+            <input type="text" id="modelo" placeholder="MODELO">
+            <input type="text" id="color" placeholder="COLOR">
+            <input type="number" id="anio" placeholder="AÑO">
+            <input type="text" id="millas" placeholder="MILLAS">
+        </section>
+
+        <section class="sec-repuestos">
+            <h3>Repuestos</h3>
+            <div id="lista-repuestos"></div>
+            <input type="text" id="repuesto-nombre" placeholder="NOMBRE DEL REPUESTO">
+            <input type="number" id="repuesto-precio" placeholder="PRECIO ($)">
+            <button onclick="agregarItem('repuestos')"><i class="fas fa-plus"></i> AGREGAR REPUESTO</button>
+        </section>
+
+        <section class="sec-mano">
+            <h3>Mano de Obra</h3>
+            <div id="lista-mano-obra"></div>
+            <input type="text" id="mo-descripcion" placeholder="DESCRIPCIÓN DE TAREA">
+            <input type="number" id="mo-precio" placeholder="PRECIO ($)">
+            <button onclick="agregarItem('mano-obra')"><i class="fas fa-plus"></i> AGREGAR MANO DE OBRA</button>
+        </section>
+
+        <section class="sec-deducciones">
+            <h3>Deducciones</h3>
+            <div id="lista-deducciones"></div>
+            <input type="text" id="deduccion-motivo" placeholder="MOTIVO (EJ. ANTICIPO)">
+            <input type="number" id="deduccion-cantidad" placeholder="CANTIDAD A RESTAR ($)">
+            <button onclick="agregarItem('deducciones')"><i class="fas fa-minus"></i> AGREGAR DEDUCCIÓN</button>
+        </section>
+
+        <section class="sec-obs">
+            <h3>Observaciones</h3>
+            <textarea id="danos" placeholder="DAÑOS ENCONTRADOS..."></textarea>
+            <textarea id="recomendaciones" placeholder="RECOMENDACIONES..."></textarea>
+            <input type="text" id="tiempo" placeholder="TIEMPO ESTIMADO (EJ. 2 DÍAS)">
+        </section>
+
+        <section class="seccion-cliente sec-cliente">
+            <h3>Información del Cliente</h3>
+            <input type="text" id="nombre-cliente" placeholder="NOMBRE DEL CLIENTE">
+            <input type="text" id="telefono-cliente" placeholder="TELÉFONO">
+            <input type="text" id="placas-vehiculo" placeholder="PLACAS">
+        </section>
+
+        <section class="total-section">
+            <div class="summary-row"><span>TOTAL REPUESTOS</span><span>$ <span id="t-repuestos">0.00</span></span></div>
+            <div class="summary-row"><span>MANO DE OBRA</span><span>$ <span id="t-mo">0.00</span></span></div>
+            <div class="summary-row deduction"><span>(-) DEDUCCIONES / ANTICIPOS</span><span>$ <span id="t-deducciones">0.00</span></span></div>
+            <div class="total-row"><span class="total-label">TOTAL A PAGAR</span><span class="total-amount">$<span id="t-final">0.00</span></span></div>
+        </section>
+
+        <!-- PANEL DE ACCIONES -->
+        <div class="actions-panel">
+            <button onclick="enviarDatos('guardar_borrador')"><i class="fas fa-save"></i> 1. GUARDAR (DATOS)</button>
+            <button onclick="enviarDatos('finalizar_cotizacion')"><i class="fas fa-check-circle"></i> 2. ENVIAR (FINAL)</button>
+
+            <div class="export-section">
+                <span class="export-title">HERRAMIENTAS DE IMAGEN</span>
+                <button class="btn-export" onclick="generarJPG('datos')"><i class="fas fa-camera"></i> JPG DATOS</button>
+                <button class="btn-export" onclick="generarJPG('cliente')"><i class="fas fa-file-image"></i> JPG CLIENTE</button>
+            </div>
+            
+            <button class="btn-reset" onclick="nuevaCotizacion()"><i class="fas fa-sync-alt"></i> NUEVA COTIZACIÓN</button>
+        </div>
+    </div>
+
+    <!-- PLANTILLA JPG (ESTILO INDUSTRIAL COMPACTO) -->
+    <div id="invoice-template">
+        <div class="inv-header">
+            <div class="inv-brand-area">
+                <h1>AUTOMECHANIC GT</h1>
+                <span>SERVICIO AUTOMOTRIZ</span>
+            </div>
+            <div class="inv-vehicle-bar">
+                <div class="inv-v-group">
+                    <span class="inv-v-label">VEHÍCULO</span>
+                    <span class="inv-v-data main" id="inv-header-model">---</span>
+                </div>
+                <div class="inv-v-group">
+                    <span class="inv-v-label">VIN / CHASIS</span>
+                    <span class="inv-v-data" id="inv-header-vin">---</span>
+                </div>
+                <div class="inv-v-group">
+                    <span class="inv-v-label">PLACAS</span>
+                    <span class="inv-v-data" id="inv-header-plate">---</span>
+                </div>
+                 <div class="inv-v-group">
+                    <span class="inv-v-label">MILLAS</span>
+                    <span class="inv-v-data" id="inv-header-miles">---</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="inv-client-strip" id="inv-client-strip">
+            <div class="inv-c-data">
+                CLIENTE: <strong id="inv-header-client">---</strong> &nbsp;|&nbsp; TEL: <strong id="inv-header-tel">---</strong>
+            </div>
+            <div class="inv-c-date">
+                FECHA: <span id="inv-header-date">---</span>
+            </div>
+        </div>
+
+        <div class="inv-obs-section" id="inv-diagnosis-area"></div>
+
+        <div class="inv-body">
+            <table class="inv-table">
+                <thead>
+                    <tr>
+                        <th style="width:70%;">DESCRIPCIÓN / SERVICIO</th>
+                        <th style="text-align:right;">IMPORTE</th>
+                    </tr>
+                </thead>
+                <tbody id="inv-table-body"></tbody>
+            </table>
+        </div>
+
+        <div class="inv-footer">
+            <div class="inv-terms">
+                ESTE DOCUMENTO ES UN PRESUPUESTO INFORMATIVO.<br>
+                VÁLIDO POR 15 DÍAS.<br>
+                NO INCLUYE REPUESTOS NO ESPECIFICADOS.
+            </div>
+            <div class="inv-totals-box">
+                <div class="inv-t-row"><span>REPUESTOS:</span><span id="inv-foot-rep">$0.00</span></div>
+                <div class="inv-t-row"><span>MANO DE OBRA:</span><span id="inv-foot-mo">$0.00</span></div>
+                <div class="inv-t-row" style="font-style:italic;"><span>DEDUCCIONES:</span><span id="inv-foot-ded">-$0.00</span></div>
+                <div class="inv-t-final">
+                    <span>TOTAL</span>
+                    <span id="inv-foot-total">$0.00</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="script1.js"></script>
+    <script src="script22.js"></script>
+</body>
+</html>
